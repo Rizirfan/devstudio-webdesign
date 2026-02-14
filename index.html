@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevStudio | Integrated Web Lab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #eef2ff;
+            --accent: #06b6d4;
+            --bg: #f3f4f6;
+            --sidebar: #1e293b;
+            --card: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- MOBILE HEADER --- */
+        .mobile-header {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: var(--sidebar);
+            color: white;
+            padding: 12px 20px;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1001;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .mobile-header .nav-brand {
+            font-size: 1.2rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #818cf8, #22d3ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hamburger {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: white;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        /* --- SIDEBAR --- */
+        nav {
+            width: 280px;
+            background: var(--sidebar);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 2rem;
+            background: linear-gradient(to right, #818cf8, #22d3ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05rem;
+            color: #94a3b8;
+            margin: 1.5rem 0 0.5rem 0.5rem;
+        }
+
+        .nav-btn {
+            display: block;
+            width: 100%;
+            padding: 10px 15px;
+            margin-bottom: 4px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #cbd5e1;
+            text-align: left;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover { background: rgba(255,255,255,0.1); color: white; }
+        .nav-btn.active { background: var(--primary); color: white; }
+
+        /* --- MAIN CONTENT --- */
+        main {
+            margin-left: 280px;
+            padding: 3rem;
+            width: 100%;
+        }
+
+        .section { display: none; max-width: 1000px; margin: 0 auto; }
+        .section.active { display: block; animation: slideUp 0.4s ease-out; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 4px 20px -2px rgba(0,0,0,0.05);
+            border: 1px solid #e5e7eb;
+        }
+
+        h2 { font-size: 1.75rem; margin-bottom: 1.5rem; color: var(--sidebar); border-left: 4px solid var(--primary); padding-left: 15px; }
+        p { line-height: 1.6; color: var(--text-muted); margin-bottom: 1rem; }
+
+        /* --- PROJECT SPECIFIC UI --- */
+        .styled-table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+        .styled-table th, .styled-table td { padding: 12px 15px; border-bottom: 1px solid #edf2f7; text-align: left; }
+        .styled-table th { background: var(--primary-light); color: var(--primary); }
+
+        .media-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        video, audio { width: 100%; border-radius: 8px; background: #000; }
+
+        .demo-box {
+            padding: 30px;
+            border: 5px double var(--primary);
+            background: linear-gradient(135deg, #f5f7ff 0%, #ffffff 100%);
+            border-radius: 20px;
+            text-align: center;
+            font-weight: bold;
+            box-shadow: 10px 10px 0px var(--primary-light);
+        }
+
+        .calc-body { width: 300px; background: #1e293b; padding: 20px; border-radius: 20px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); margin: 0 auto; }
+        .calc-display { background: #334155; color: #38bdf8; padding: 20px; text-align: right; font-size: 2rem; border-radius: 10px; margin-bottom: 15px; min-height: 80px; }
+        .calc-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .calc-btn { padding: 15px; border: none; border-radius: 8px; background: #475569; color: white; font-weight: bold; cursor: pointer; }
+        .calc-btn:hover { background: #64748b; }
+        .calc-btn.op { background: var(--primary); }
+
+        input[type="text"], input[type="email"] {
+            width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; margin-top: 5px; outline: none;
+        }
+        input:focus { border-color: var(--primary); }
+        .error-msg { color: #ef4444; font-size: 0.85rem; display: none; margin-top: 5px; }
+        .btn-action { background: var(--primary); color: white; padding: 12px 25px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-action:hover { opacity: 0.9; }
+
+        .btn-download-hub {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: 0.3s;
+        }
+        .btn-download-hub:hover { background: #06b6d4; }
+
+        .pdf-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); 
+            gap: 20px; 
+            margin-top: 20px; 
+        }
+
+        .pdf-card {
+            background: #f8fafc; 
+            border: 1px solid #e2e8f0; 
+            padding: 20px; 
+            border-radius: 12px;
+            text-align: center; 
+            transition: 0.3s;
+        }
+        .pdf-card:hover { 
+            transform: translateY(-5px); 
+            border-color: #4f46e5; 
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); 
+        }
+
+        .pdf-icon { font-size: 2.5rem; margin-bottom: 10px; display: block; }
+        .pdf-title { font-weight: 600; font-size: 0.9rem; margin-bottom: 15px; display: block; }
+
+        .btn-dl { 
+            text-decoration: none; 
+            background: #4f46e5; 
+            color: white; 
+            padding: 8px 16px; 
+            border-radius: 6px; 
+            font-size: 0.8rem; 
+            font-weight: 600; 
+            display: inline-block;
+        }
+
+        /* --- RESPONSIVE FOR TABLETS (1024px and below) --- */
+        @media (max-width: 1024px) {
+            nav {
+                width: 240px;
+                padding: 1.25rem;
+            }
+
+            main {
+                margin-left: 240px;
+                padding: 2.5rem 2rem;
+            }
+
+            .card {
+                padding: 2rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            .media-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .pdf-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+
+            .calc-body {
+                width: 100%;
+                max-width: 280px;
+            }
+        }
+
+        /* --- RESPONSIVE FOR TABLETS & SMALLER (768px and below) --- */
+        @media (max-width: 768px) {
+            .mobile-header {
+                display: flex;
+            }
+
+            nav {
+                transform: translateX(-100%);
+                width: 100%;
+                height: 100vh;
+                top: 60px;
+                transition: transform 0.3s ease;
+                z-index: 999;
+                padding: 1rem;
+            }
+
+            nav.open {
+                transform: translateX(0);
+            }
+
+            body {
+                flex-direction: column;
+            }
+
+            main {
+                margin-left: 0;
+                margin-top: 60px;
+                padding: 1.5rem;
+                width: 100%;
+            }
+
+            .card {
+                padding: 1.5rem;
+                border-radius: 12px;
+            }
+
+            h2 {
+                font-size: 1.3rem;
+                margin-bottom: 1rem;
+                padding-left: 12px;
+                border-left: 3px solid var(--primary);
+            }
+
+            p {
+                font-size: 0.95rem;
+            }
+
+            .media-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .pdf-grid {
+                grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+                gap: 15px;
+            }
+
+            .pdf-card {
+                padding: 15px 12px;
+            }
+
+            .pdf-icon {
+                font-size: 2rem;
+            }
+
+            .pdf-title {
+                font-size: 0.8rem;
+            }
+
+            .demo-box {
+                padding: 20px 15px;
+                font-size: 0.9rem;
+                border: 3px double var(--primary);
+                box-shadow: 6px 6px 0px var(--primary-light);
+            }
+
+            .calc-body {
+                width: 100%;
+                max-width: 100%;
+                padding: 15px;
+            }
+
+            .calc-display {
+                font-size: 1.5rem;
+                padding: 15px;
+                margin-bottom: 12px;
+                min-height: 70px;
+            }
+
+            .calc-btn {
+                padding: 12px;
+                font-size: 0.9rem;
+            }
+
+            .calc-btns {
+                gap: 8px;
+            }
+
+            .styled-table th,
+            .styled-table td {
+                padding: 10px 8px;
+                font-size: 0.85rem;
+            }
+
+            input[type="text"],
+            input[type="email"] {
+                padding: 10px 12px;
+                font-size: 0.95rem;
+            }
+
+            .btn-action {
+                width: 100%;
+                padding: 12px 20px;
+            }
+
+            .nav-btn {
+                font-size: 0.9rem;
+                padding: 8px 12px;
+                margin-bottom: 3px;
+            }
+
+            .nav-label {
+                font-size: 0.65rem;
+                margin: 1rem 0 0.5rem 0.5rem;
+            }
+
+            .btn-download-hub {
+                padding: 10px;
+                font-size: 0.85rem;
+                gap: 8px;
+                margin-bottom: 1.5rem;
+            }
+
+            #live-clock {
+                font-size: 2.5rem;
+            }
+
+            #live-date {
+                font-size: 1rem;
+            }
+        }
+
+        /* --- RESPONSIVE FOR MOBILE (480px and below) --- */
+        @media (max-width: 480px) {
+            .mobile-header {
+                height: 55px;
+                padding: 10px 15px;
+            }
+
+            .mobile-header .nav-brand {
+                font-size: 1rem;
+            }
+
+            .hamburger {
+                font-size: 1.3rem;
+            }
+
+            nav {
+                padding: 1rem;
+                top: 55px;
+            }
+
+            main {
+                margin-top: 55px;
+                padding: 1rem;
+            }
+
+            .card {
+                padding: 1rem;
+                border-radius: 10px;
+            }
+
+            h2 {
+                font-size: 1.1rem;
+                margin-bottom: 0.75rem;
+                padding-left: 10px;
+                border-left: 3px solid var(--primary);
+            }
+
+            h4 {
+                font-size: 0.95rem;
+                margin: 1rem 0 0.5rem 0;
+            }
+
+            p {
+                font-size: 0.9rem;
+                margin-bottom: 0.75rem;
+            }
+
+            .pdf-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+                gap: 12px;
+            }
+
+            .pdf-card {
+                padding: 12px 10px;
+            }
+
+            .pdf-icon {
+                font-size: 1.75rem;
+                margin-bottom: 8px;
+            }
+
+            .pdf-title {
+                font-size: 0.75rem;
+                margin-bottom: 10px;
+            }
+
+            .btn-dl {
+                padding: 6px 12px;
+                font-size: 0.7rem;
+            }
+
+            .demo-box {
+                padding: 15px 12px;
+                font-size: 0.85rem;
+                border: 2px double var(--primary);
+                box-shadow: 4px 4px 0px var(--primary-light);
+            }
+
+            .calc-body {
+                padding: 12px;
+                border-radius: 16px;
+            }
+
+            .calc-display {
+                font-size: 1.3rem;
+                padding: 12px;
+                margin-bottom: 10px;
+                min-height: 60px;
+            }
+
+            .calc-btn {
+                padding: 10px 5px;
+                font-size: 0.85rem;
+                border-radius: 6px;
+            }
+
+            .calc-btns {
+                gap: 6px;
+            }
+
+            .styled-table th,
+            .styled-table td {
+                padding: 8px 6px;
+                font-size: 0.8rem;
+            }
+
+            input[type="text"],
+            input[type="email"] {
+                padding: 10px 10px;
+                font-size: 0.9rem;
+                margin-top: 4px;
+            }
+
+            label {
+                font-size: 0.9rem;
+            }
+
+            .btn-action {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+                width: 100%;
+            }
+
+            .nav-btn {
+                font-size: 0.85rem;
+                padding: 8px 10px;
+            }
+
+            .nav-label {
+                font-size: 0.6rem;
+            }
+
+            .nav-brand {
+                font-size: 1.25rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .btn-download-hub {
+                padding: 10px;
+                font-size: 0.8rem;
+            }
+
+            #live-clock {
+                font-size: 2rem;
+            }
+
+            #live-date {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* --- EXTRA SMALL DEVICES (360px and below) --- */
+        @media (max-width: 360px) {
+            h2 {
+                font-size: 1rem;
+            }
+
+            .card {
+                padding: 0.75rem;
+            }
+
+            .calc-btn {
+                padding: 8px 4px;
+                font-size: 0.8rem;
+            }
+
+            .pdf-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Header with Hamburger -->
+    <div class="mobile-header">
+        <div class="nav-brand">--WEB DESIGN--</div>
+        <button class="hamburger" onclick="toggleMenu()">☰</button>
+    </div>
+
+    <!-- Sidebar -->
+    <nav id="sidebar">
+        <div class="nav-brand">--WEB DESIGN--</div>
+        <button class="btn-download-hub" onclick="showTab(this, 'p-download')">
+            <span>📂</span> Download PDF Hub
+        </button>
+
+        <div class="nav-label">HTML/CSS Modules</div>
+        <button class="nav-btn active" onclick="showTab(this, 'p1')">01. Formatting & Lists</button>
+        <button class="nav-btn" onclick="showTab(this, 'p2')">02. Page Alignment</button>
+        <button class="nav-btn" onclick="showTab(this, 'p3')">03. Links & Marks</button>
+        <button class="nav-btn" onclick="showTab(this, 'p4')">04. Tables & Frames</button>
+        <button class="nav-btn" onclick="showTab(this, 'p5')">05. Image Mapping</button>
+        <button class="nav-btn" onclick="showTab(this, 'p6')">06. Multimedia</button>
+        <button class="nav-btn" onclick="showTab(this, 'p7')">07. CSS Strategies</button>
+        <button class="nav-btn" onclick="showTab(this, 'p8')">08. CSS Visuals</button>
+
+        <div class="nav-label">JS Interactive</div>
+        <button class="nav-btn" onclick="showTab(this, 'p11')">11. Form Logic</button>
+        <button class="nav-btn" onclick="showTab(this, 'p12')">12. Neumorph Calc</button>
+        <button class="nav-btn" onclick="showTab(this, 'p13')">13. Digital Clock</button>
+        <button class="nav-btn" onclick="tab14(this)">14. Native Methods</button>
+        <button class="nav-btn" onclick="showTab(this, 'p15')">15. Registration</button>
+    </nav>
+
+    <main>
+        <section id="p-download" class="section">
+            <div class="card">
+                <h2>Web Design Concepts - PDF Library</h2>
+                <p>Select a concept below to download the reference material in PDF format.</p>
+
+                <div class="pdf-grid">
+                    <div class="pdf-card">
+                        <span class="pdf-icon">📄</span>
+                        <span class="pdf-title">web design 1 to 8 exe</span>
+                        <a href="./web design 1 to 8 exe.pdf" download class="btn-dl">Download PDF</a>
+                    </div>
+
+                    <div class="pdf-card">
+                        <span class="pdf-icon">📄</span>
+                        <span class="pdf-title">web design 11 to 15 exe</span>
+                        <a href="./web design 11 to 15 exe.pdf" download class="btn-dl">Download PDF</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="p1" class="section active">
+            <div class="card">
+                <h2>Text Formatting & Lists</h2>
+                <p>This page uses <b>bold</b>, <i>italic</i>, and <u>underline</u> tags to highlight content.</p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 20px;">
+                    <div>
+                        <h4>Ordered Fruits</h4>
+                        <ol><li>Apple</li><li>Banana</li><li>Cherry</li></ol>
+                    </div>
+                    <div>
+                        <h4>Unordered Tech</h4>
+                        <ul><li>React</li><li>Vue</li><li>Angular</li></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="p2" class="section">
+            <div class="card">
+                <h2>Profile Alignment</h2>
+                <p align="left"><b>Name:</b> Alex Carter <br> <b>Age:</b> 24</p>
+                <hr style="margin: 20px 0; opacity: 0.2;">
+                <p align="center"><b>Address:</b> 404 Innovation Way <br> <b>Phone:</b> (555) 012-3456</p>
+                <hr style="margin: 20px 0; opacity: 0.2;">
+                <p align="right"><b>Reg No:</b> #8892-CS <br> <b>Class:</b> Year 3 - AI</p>
+            </div>
+        </section>
+
+        <section id="p3" class="section">
+            <div class="card">
+                <h2>Image, Links & Bookmarks</h2>
+                <div style="text-align: center; padding: 20px;">
+                    <img src="https://picsum.photos/id/1/200/200" style="border-radius: 50%; border: 5px solid var(--primary-light);">
+                </div>
+                <p align="center">
+                    <a href="https://github.com" target="_blank" style="color: var(--primary);">External Link</a> | 
+                    <a href="#footer-mark" style="color: var(--accent);">Jump to Bookmark</a>
+                </p>
+                <div style="height: 300px;"></div>
+                <p id="footer-mark" align="center" style="font-weight: 800;">📍 Bookmark Reached</p>
+            </div>
+        </section>
+
+        <section id="p4" class="section">
+            <div class="card">
+                <h2>Tables & Frames</h2>
+                <table class="styled-table">
+                    <thead><tr><th>Course Code</th><th>Title</th><th>Credits</th></tr></thead>
+                    <tbody>
+                        <tr><td>CS101</td><td>Web Development</td><td>4</td></tr>
+                        <tr><td>CS202</td><td>UI/UX Design</td><td>3</td></tr>
+                    </tbody>
+                </table>
+                <h4 style="margin-top: 20px;">Inline Frame (Iframe)</h4>
+                <iframe srcdoc="<body style='font-family:sans-serif; background:#f0f9ff; color:#0369a1'><h4>Inside the Frame</h4><p>This is sandboxed content.</p></body>" width="100%" height="120" style="border-radius: 12px; border: 1px dashed #bae6fd;"></iframe>
+            </div>
+        </section>
+
+        <section id="p5" class="section">
+            <div class="card">
+                <h2>Interactive Image Map</h2>
+                <p>Hover and click different areas of the workspace below:</p>
+                <img src="https://www.w3schools.com/html/workplace.jpg" usemap="#workmap" style="width: 100%; border-radius: 12px;">
+                <map name="workmap">
+                    <area shape="rect" coords="34,44,270,350" alt="Computer" href="javascript:alert('You clicked the Computer!')">
+                    <area shape="rect" coords="290,172,333,250" alt="Phone" href="javascript:alert('You clicked the Phone!')">
+                    <area shape="circle" coords="337,300,44" alt="Coffee" href="javascript:alert('You clicked the Coffee cup!')">
+                </map>
+            </div>
+        </section>
+
+        <section id="p6" class="section">
+            <div class="card">
+                <h2>Multimedia & Tags</h2>
+                <div class="media-grid">
+                    <div>
+                        <label>Video Player</label>
+                        <video controls>
+                            <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                    <div>
+                        <label>Audio Player</label>
+                        <audio controls style="margin-top: 20px;">
+                            <source src="https://www.w3schools.com/html/horse.mp3" type="audio/mpeg">
+                        </audio>
+                    </div>
+                </div>
+                <div style="margin-top: 25px; padding: 15px; background: #fef2f2; border-radius: 8px;">
+                    <strong>Downloadable Archive:</strong> <a href="#" style="color: #ef4444;">Project_Assets.zip (Example)</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="p7" class="section">
+            <div class="card">
+                <h2 style="color: var(--accent);">Cascading Style Sheets (Types)</h2>
+                <p style="color: #4f46e5; font-weight: bold;">1. Inline CSS applied here.</p>
+                <p class="internal-demo">2. Internal CSS used for this paragraph.</p>
+                <style> .internal-demo { color: #0891b2; text-decoration: underline; } </style>
+                <p>3. External CSS is the primary method used for this entire dashboard.</p>
+            </div>
+        </section>
+
+        <section id="p8" class="section">
+            <div class="card">
+                <h2>CSS Visual Properties</h2>
+                <div class="demo-box">
+                    Custom Border, Background Gradients, <br>
+                    Text Shadows & Modern Typography
+                </div>
+            </div>
+        </section>
+
+        <section id="p11" class="section">
+            <div class="card">
+                <h2>Client Side Validation</h2>
+                <div style="max-width: 400px;">
+                    <label>Username</label>
+                    <input type="text" id="js_user" placeholder="Enter ID...">
+                    <p id="js_user_err" class="error-msg">Field cannot be empty</p>
+                    <br><br>
+                    <label><input type="checkbox" id="js_check"> I agree to terms</label>
+                    <p id="js_check_err" class="error-msg">Please accept terms</p>
+                    <br>
+                    <button class="btn-action" onclick="validate11()">Verify Now</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="p12" class="section">
+            <div class="card">
+                <h2>Simple Calculator</h2>
+                <div class="calc-body">
+                    <div id="display" class="calc-display">0</div>
+                    <div class="calc-btns">
+                        <button class="calc-btn" style="background:#ef4444" onclick="clearCalc()">C</button>
+                        <button class="calc-btn op" onclick="input('/')">/</button>
+                        <button class="calc-btn op" onclick="input('*')">×</button>
+                        <button class="calc-btn op" onclick="input('-')">-</button>
+                        <button class="calc-btn" onclick="input('7')">7</button>
+                        <button class="calc-btn" onclick="input('8')">8</button>
+                        <button class="calc-btn" onclick="input('9')">9</button>
+                        <button class="calc-btn op" onclick="input('+')">+</button>
+                        <button class="calc-btn" onclick="input('4')">4</button>
+                        <button class="calc-btn" onclick="input('5')">5</button>
+                        <button class="calc-btn" onclick="input('6')">6</button>
+                        <button class="calc-btn op" style="grid-row: span 2" onclick="calculate()">=</button>
+                        <button class="calc-btn" onclick="input('1')">1</button>
+                        <button class="calc-btn" onclick="input('2')">2</button>
+                        <button class="calc-btn" onclick="input('3')">3</button>
+                        <button class="calc-btn" style="grid-column: span 2" onclick="input('0')">0</button>
+                        <button class="calc-btn" onclick="input('.')">.</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="p13" class="section">
+            <div class="card">
+                <h2>Digital Clock</h2>
+                <div style="background: var(--sidebar); padding: 40px; border-radius: 20px; text-align: center;">
+                    <h1 id="live-clock" style="color: #38bdf8; font-size: 4rem; letter-spacing: 2px; margin: 0;">00:00:00</h1>
+                    <p id="live-date" style="color: #94a3b8; font-size: 1.2rem; margin: 0;"></p>
+                </div>
+            </div>
+        </section>
+
+        <section id="p14" class="section">
+            <div class="card">
+                <h2>Predefined Methods</h2>
+                <div id="methods-output" style="background: #f8fafc; padding: 20px; border-radius: 12px; font-family: monospace;"></div>
+            </div>
+        </section>
+
+        <section id="p15" class="section">
+            <div class="card">
+                <h2>Registration Form</h2>
+                <div style="max-width: 500px;">
+                    <div style="margin-bottom: 15px;">
+                        <label>Full Name</label>
+                        <input type="text" id="reg_name" placeholder="Min 5 characters">
+                        <p id="reg_name_err" class="error-msg">Name too short</p>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <label>Email Address</label>
+                        <input type="email" id="reg_email" placeholder="example@email.com">
+                        <p id="reg_email_err" class="error-msg">Invalid email format</p>
+                    </div>
+                    <button class="btn-action" onclick="register()">Create Account</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Function to toggle the sidebar on mobile
+        function toggleMenu() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        // NAVIGATION LOGIC
+        function showTab(btn, id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(n => n.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(btn) btn.classList.add('active');
+            
+            // Close mobile menu after navigation
+            if(window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('open');
+            }
+        }
+
+        // CLOCK LOGIC
+        setInterval(() => {
+            const now = new Date();
+            const clock = document.getElementById('live-clock');
+            const date = document.getElementById('live-date');
+            if(clock) clock.innerText = now.toLocaleTimeString();
+            if(date) date.innerText = now.toDateString();
+        }, 1000);
+
+        // CALCULATOR LOGIC
+        let disp = document.getElementById('display');
+        function input(v) { if(disp.innerText === '0') disp.innerText = v; else disp.innerText += v; }
+        function clearCalc() { disp.innerText = '0'; }
+        function calculate() { try { disp.innerText = eval(disp.innerText); } catch { disp.innerText = 'Error'; } }
+
+        // VALIDATION LOGIC
+        function validate11() {
+            let u = document.getElementById('js_user').value;
+            let c = document.getElementById('js_check').checked;
+            document.getElementById('js_user_err').style.display = u ? 'none' : 'block';
+            document.getElementById('js_check_err').style.display = c ? 'none' : 'block';
+            if(u && c) alert("Validation Success!");
+        }
+
+        // PREDEFINED METHODS LOGIC
+        function tab14(btn) {
+            showTab(btn, 'p14');
+            const str = "JavaScript Ecosystem";
+            const num = 25.678;
+            document.getElementById('methods-output').innerHTML = `
+                <p><b>String [${str}]:</b><br>
+                - Upper: ${str.toUpperCase()}<br>
+                - Char at 0: ${str.charAt(0)}<br>
+                - Slice(0,10): ${str.slice(0, 10)}</p><br>
+                <p><b>Math/Numbers:</b><br>
+                - Fixed(2): ${num.toFixed(2)}<br>
+                - Square Root(144): ${Math.sqrt(144)}<br>
+                - Random (1-10): ${Math.floor(Math.random() * 10) + 1}</p>
+            `;
+        }
+
+        // REGISTRATION LOGIC
+        function register() {
+            let n = document.getElementById('reg_name').value;
+            let e = document.getElementById('reg_email').value;
+            let nErr = document.getElementById('reg_name_err');
+            let eErr = document.getElementById('reg_email_err');
+            
+            nErr.style.display = n.length < 5 ? 'block' : 'none';
+            eErr.style.display = !e.includes('@') ? 'block' : 'none';
+            
+            if(n.length >= 5 && e.includes('@')) {
+                alert("Registration Complete for " + n);
+            }
+        }
+    </script>
+</body>
+</html>
